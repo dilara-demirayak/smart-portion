@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SmartPortion · Galatasaray Üniversitesi yemekhane rezervasyonu ve üretim planlama">
+<title>SmartPortion</title>
+<style>
+:root{
+  --cream:#faf7ef;
+  --surface:#fffdf8;
+  --green:#154637;
+  --ink:#16372c;
+  --gold:#e4a243;
+  --gold-hover:#d69437;
+  --sage:#a2b89a;
+  --sage-light:#e6eee1;
+  --muted:#536256;
+  --line:#ddd8ca;
+  --control-border:#858e80;
+  --focus:#885814;
+  font-family:Inter,system-ui,sans-serif;
+  color:var(--ink);
+  background:var(--cream);
+  line-height:1.5;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+header{padding:14px clamp(12px,2vw,24px) 0;color:var(--green)}
+.top,main{max-width:1190px;margin:auto;padding-inline:clamp(16px,4vw,48px)}
+.top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  min-height:74px;
+  padding:6px clamp(12px,2.3vw,28px);
+  border-radius:16px;
+  background:var(--sage-light);
+  isolation:isolate;
+}
+.brand{display:flex;align-items:center;gap:8px;font-size:clamp(1.15rem,3vw,1.5rem);font-weight:780;letter-spacing:-.045em}
+.brand img{
+  display:block;
+  width:clamp(45px,7vw,62px);
+  max-width:100%;
+  height:auto;
+  filter:brightness(1.1);
+  mix-blend-mode:multiply;
+}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:inherit}
+button{cursor:pointer}
+nav button{
+  border:1px solid var(--green);
+  background:transparent;
+  color:var(--green);
+  border-radius:999px;
+  padding:7px 12px;
+  font-size:.9rem;
+  font-weight:700;
+}
+nav button:hover{background:var(--cream)}
+nav button[aria-pressed=true]{background:var(--green);color:var(--cream)}
+.intro{display:flex;justify-content:space-between;gap:16px;align-items:flex-end;margin:34px 0 24px}
+.eyebrow{font-size:.85rem;font-weight:750;letter-spacing:.09em;color:var(--green);margin:0 0 5px}
+.eyebrow span{margin:0 4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.45rem);letter-spacing:-.055em;line-height:1.12}
+h2{font-size:1.18rem;letter-spacing:-.025em}
+.intro .muted,.panel>p{margin-top:6px}
+.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:17px;box-shadow:0 8px 32px #1546370d}
+select,input[type=number],input[type=date]{border:1px solid var(--control-border);background:var(--surface);color:inherit;border-radius:8px;padding:8px 11px;width:100%;min-width:0}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--green) 50%),linear-gradient(135deg,var(--green) 50%,transparent 50%);background-position:calc(100% - 15px) center,calc(100% - 10px) center;background-size:5px 5px;background-repeat:no-repeat;padding-right:26px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:16px}
+.metric{padding:17px 20px;display:grid;gap:4px}
+.metric strong{font-size:2.65rem;line-height:1.05;letter-spacing:-.06em}
+.metric span{font-weight:700}
+.metric small{font-size:.875rem;color:var(--muted)}
+.emphasis{background:var(--green);border-color:var(--green);color:var(--cream)}
+.emphasis strong{color:var(--gold)}
+.emphasis small{color:var(--sage-light)}
+.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.panel{padding:20px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;margin:12px 0;color:var(--ink);font-size:.91rem}
+th,td{text-align:right;border-bottom:1px solid var(--line);padding:9px 6px}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td input[type=number]{max-width:80px;padding:5px}
+.primary{background:var(--gold);color:var(--ink);font-weight:700;border:1px solid var(--green);border-radius:9px;padding:9px 13px}
+.primary:hover{background:var(--gold-hover)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.controls label{display:flex;justify-content:space-between;margin-top:15px}
+input[type=range]{width:100%;accent-color:var(--green);margin:8px 0}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:.9rem}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+.controls p+p{margin-top:9px}
+form label{font-weight:600;display:grid;gap:4px;font-size:.92rem}
+.fields{display:grid;gap:10px;margin:14px 0}
+.feedback{color:var(--green);font-weight:650;margin-top:8px}
+.feedback:empty{display:none}
+a{color:var(--green)}
+#outcome-summary{margin-top:12px}
+.student-split{grid-template-columns:1fr 1fr}
+.meal-list{list-style:none;padding:0;margin:10px 0 0}
+.meal-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.meal-list li:last-child{border:0}
+.meal-list li span{width:42px;height:42px;display:grid;place-items:center;background:var(--sage-light);border-radius:11px;font-size:1.25rem}
+.meal-list small{display:block;font-size:.875rem;color:var(--muted)}
+#student-form{margin-top:14px}
+fieldset{border:0;padding:0;margin:15px 0}
+legend{font-weight:700;margin-bottom:5px}
+form .choice{display:flex;align-items:center;border:1px solid var(--line);padding:8px;border-radius:8px;margin:5px 0}
+input[type=radio],input[type=checkbox]{accent-color:var(--green)}
+form .choice:has(input:checked){background:var(--sage-light);border-color:var(--green)}
+#student-form button{margin-top:14px}
+.meal-context{margin-bottom:16px;overflow:hidden}
+.meal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--sage-light);border-bottom:1px solid var(--sage);padding:11px 19px}
+.meal-heading span{font-size:.9rem;color:var(--muted)}
+.meal-context dl{display:grid;grid-template-columns:1.15fr 1fr 1fr;margin:0;padding:14px 19px;gap:12px}
+.meal-context dt{font-size:.875rem;color:var(--muted)}
+.meal-context dd{margin:2px 0 0;font-weight:650}
+.outcome-panel{margin-bottom:16px}
+.fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:720px){.split,.student-split,.fields{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.metric{padding:11px}.metric strong{font-size:2rem}.metrics{gap:7px}.metric span,.metric small{font-size:.82rem}.meal-context dl{grid-template-columns:1fr}.meal-context dl div+div{border-top:1px solid var(--line);padding-top:9px}}
+@media(max-width:540px){.top{flex-wrap:wrap;gap:4px;padding-bottom:12px}}
+@media(max-width:450px){.panel{padding:14px}.meal-heading{flex-wrap:wrap}}
+.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.metric small,.metric span{overflow-wrap:anywhere}
+.split>*{min-width:0}
+
+.meal-context .campus-periods{font-size:.875rem;color:var(--muted);font-weight:500}
+.campus-periods small{display:block;font-size:.8125rem}
+.portion-mix{display:block;color:var(--muted);white-space:nowrap}
+.pilot-targets{margin-bottom:24px}
+.pilot-targets ul{display:flex;flex-wrap:wrap;gap:10px 24px;list-style:none;padding:0;margin:12px 0 0}
+.pilot-targets li{border-left:3px solid var(--gold);padding-left:10px}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><img src="data:image/webp;base64,UklGRpIRAABXRUJQVlA4IIYRAABwSACdASr4APgAPh0OhkIhBDpvJgQAcSyt34z4IckGxwgJW71J7YI3Pxy/LPkv+5n7i/6LMYuGv6J/UP2N/oH//+tv4Qe+HzAP0Z/qH9V/Zv+tf//wC+YD9RP9P/a/ez/yH8l9in6e/1D3AP5l/OutH9Af+bf3X0n/9t/nP3/+jH9kv/P/nvgS/mX9j/5354dwBl0vxq7IrxX7O9S2I78X+rP3P+w/tV+YX4C7KeAF+G/w/+8/ll+QHIOgA/Mv6p/rfzI/rnyPzIMgD9UP8T+Y3NCUAPy5/rv7T+SXxR/2X+c/Jv21/n/9y/13+H+Af+Rf0j/Of3v96/8z///p69k/7Xext+twm9QvcG3HEuyUwo3qYZtyxoh+495UbPh7eC7NG+p4cssL67MmW/2DII8r/+VUKbQILT3kj9s387VRjdsp2G3Va72+jg9Cg3xy/Xl6lVoDLAXSKKOdVpUw/lk/8TpgPTag/JO59sqTnZxmlnVronMQZGJzLyMnhmPDoy/SfN4w6kIgW6SHR558lkATNdjxQAZbK9tm1L1xJc2N1c7uS2lfiWcbunjYwEsjERs5h72ixnzrODROwnJhYRTBTw/p63jm8sOL6jw1huftOUFQaLkbwxsT5zEqDpvIAA/SWX1I0fniEEU7FyS2GJaZw+//6XrOdxtm/AX4xWRcxezePtp99Dqiy8WpdYjc/Thgske5PDTPtPKEkvoTGS4lcuZ+1Z3qarTFd9a/7IKG6jly8wUIGcqVdbsgEZdsl6XPrBKSrEPcNidryAAA/v792S9EZ0nUiBs2084Ga6B/adSkK9tjXxmneI0G0D6VkI3MzjfnTKjeDYODbhjrjGcn5TAffmZ4WewaB7IO4an+lB3HW1g5DOCgmJz4AAbTAwjRnPvixB8S/X0nK8Eh/J2rFKKuV/SD9thCjKuSvTzbFNLmyYBbiS/o3jy7WZF9PiPGRD4Y1SVbWYON4QE84uPsxWbIeqtKJcpyQo+cwI6FqZvxHHL+K3/XqPcWTrU6XHO57xdfMm8qw+SZa6cVwxSw14gcCviF47fDx3MSmuzCZvgpR1EalLNO+i0Wns+CkQ7jik1AZZ29pGlMgb/UOIZrV1FRj4fAa+YJ1CrDLmqUG2sOkf3ajANtwiYWbDgXsJ3b7w//9g6BYS40DDo/A1VhP9ruGTgVkOFpD/9XwHrp0w9MyIXmmU189aos1Ep7ercvaXb8myXuQ5BKl407KH7hXtuvyTOVGTZ6xn7BjiP8n874ZmoXSSqN0dnPAkpy11wIY2ZfyK6WnXUkS4bGrmE+M+AlXiUAvTQIuu64OOjslYwQHzKCezw/yPurtsnJPLBioYM00VF/qJwdmej2LHEc6jk9V2TtSQgNT/OUDS13+W0xDKC6I2oCh/Fe+55PuBwoUmPJq1hl6Ac3dIaSZV/sYphb6aJKAoCzGnxq3zSox8uEetqEKwiyB5ApN62T7UsJnpovwuLDETALB0nlUCVW7wf/QeiIIXAbD2FV1mdnZdcHYvf5eKDY/G18O2VGChK6JaRMF9SqQxlUbtgIK0Jhf4g1PdnC3fEjKincub5haNOOgGoyF/lHDXhvkjTSpn80PE7XdeFBJ95k3AviT7AR9PPMt6+y//+1xYvT1NqUIGlFtrAhii7Z92ZfQU2xIESfLbKCPFo1qTN9dAVX63lPMU8ufB28FG8lFD+rWWdq8O9Ckir7lmkCdfzkOfsrD+lZ7dn5jkYku6RnlAyhBOB/QytIXwfJpcQc8zC4eWHrwFleXLZ5LGaO6SMYACiebFr0xCEu5zAgYPs+kbBSUHIl5G6B31JwCBP5cbxcf+fntFs0aR+VPKV+qhnvBTiAvmn2T3KLiJZyPGyb3ZuApfr3JTcZDqrfxW8vUMOv2Py60Sx4If6zeShiS+ZN9nG+DFO88dgGvG3Qb3qn4LPG036r+m1mx5oBMazEdbPdapoyiQ5n5PDgM+iwNWJfg7IVI8RBzgrnousLQd49kEc5u2wUniP7ULR4jPNe/G/VjRLN7tuB4eSglDVoUESY9eHt6Pdi735ne5HsALB4oXay151L6kMgBcmsBvyjAlZiiK0nnYvw5+pe9wSvJM2nSQFkX8jewc/9tZM/+4LjGKgf/iVqCDX/yjO+ZCa3HGnvlaydj//gLtxN+PTTG3JXArKVSdbDSEe0JRc9G5yr7aVKtNVBybhdpvq3poYWaT1kGjNh+IIb4OtWj75CRiAbw8Xoif9mvTrHCyQzdArmkkTXdRDVs7uaCb0IMMN640DMAedA8a0ldGIbo2qMyl4F4heEKoeQPO08xbcT6H2Mm6TAD1QyCxITtSjYSmYrPY4/3xavlm3eos+6jCXbv9l/6nZ6fVn0joLS7ltq5Fj2GJx4RB3bYdMeOQv6Mt82uT2EHr4wUQKsEwKb2XcZGBdn3GUjz2IGLP+oT/N3fEpCAq2cXiR9FNtDGYHXSRtjLH/HhIzr8NSUTwh4gKVL2UShGdHc41ZYbsIihibC6V3ZJaRO7UVE/6Q7Bfb+vpc0x/QvGa+Dcit+HIpsKzmgbNc7R2nbT9A82MD/zAqxInqQavvjgGPyjsPFBEpIr5uaZqsJ2fevJPuPuegyP9f25/RQHBk5T6yj2a0ZNkOZYYzxAAnxuutP4H5I2eHL/fZWMgPKInJO/YAeHw6L6j0m2KtqdwMulF0ETKnaq9TRm2xKPm7PzDl+cYyV9gzCKQ72QpM04CyryE8IVp8nirSn6LL20ZZyRWpV22tB2LFIyyIOj/pugdanJyX3mDoEbcwqEFa6iBvdZbIac3LBQFaNY9fggT/F24G0RCU6VZUszSgnBUjExqalS84AacwdJl3DPAsu4W5WY+9+/c/gybC2BSYzec+m0PChp1/nJqciZyPWT8n1zhGH+tCaSSxJ2SjHzhAXe3jbTesT+y6ffTQXuj3BLvEkQGou5JV/ca/7dqcYLbRsbRFxYoVX/KHRv/R1rV4voJCVE13rFxA4IOmW3l6yVVV963Gd28EGwyQCRx7VZ7pGEbGwCwdkiF+q3Ixl9im5gt5bX156i4Fsf/OF+rv/PMcBl3WMl2rSB9e1GKMZJ3rVw8wnSrT6vVfGVDGOPW/+m+jJapuZuf3dsbNj5vwMD6GhC8TTmnoBmV3mzSSZQEDu/ul0a9wu3dNsp+CWgQv24aVN9REXpOfOJXKSZSVs5I0IHNsWMX+m7bTfBa5coyi4AjwNDgl6CS36DAA9GqDWodHAixOwKKGckAM31+hmTMe5rVpifFce+O9cOzdoXq9iX9jTjnWKqgA1wuHRFOgSM7vG0qzMJbEDy6oIzASju4mYWN5kwmTV+S7mu4EN8llilzztgKER0KD/2crChAqboMtaOsdbSwHw41+SfMNJKsFE2ZUxRUDWGsL0upCDaHxqCDPEZdTzx3kcaLOgiL69rQG4eN8kJRjOZLLeizP/e4SmnPciAj3levjD4sV+TX/BmNn82uNUM68rhwsZd/ZFgdCurN9QWOaLQA3eVsDvHAkGgPcVDll1IzEWVfODs1ahDscIvom/h9I01UGrSHGoYwHxGiLu3pRg7zPPBE+9vhfM8O/jjKnRXqzHwi/n6RSMSuul9arHsHFQrv98aRwzRCT29PeY1F9LI4serdeuaAko0lJ2m8+sz0rj+IulE5sk9M+bLPz6dgDh3EtBtXn1Ays9Hre/u3fsktZ8CFwApX88yCS2SDOocn8UhaXAVYb1xBmkwwgjr+SXCll/BZ2JfDVRey6brjpPK0zSezTKnAKGcHrAfO1urlyUp9+fxo2/vWXAIf+TiI0ARtblmCKZjK5wN4E1OyMdRl1QJhPbusuFhT7ZWb/puyIRB6C432HtjeQ4jpLUtavracZmE0oG8dB2VETAJVZ9J496ULkDeBhB5xlb5BEK5D/VU3GAiLa/ER92YO1E4RlNpyJyIYRAW/olG4mapch7swqLCj6blfzXKFNhBrTJQ4G5HGkDN5LOqSxMm8qW0DZ4pqslc9og4rtow7e7nf0To/x7lGYaRqwt283Ak8NBS9bZ6nHjQTqN7i5cKLItSfY3uGdiTitrTgsj4ckApxrIMNHinG7ISHnlMyM3I4My708V+bTDXW5yF2vmHsJqFdNXi/6qKsDD4Rsj+Ag39XS8iBdFg/Ha3cJEuwyZ7IzHbr5mjvQ8MA/yav4ltvF7wUmpFaNi297kPJ8wpHXQYKcBRxwBPQ4gSY/9dveOaN11lpwG9wtzpoRpo7Icsx5vHxYRYzpvmx5H0BFfkExZUv5walN8We3ftvIgJJQr45fjNax8GFM5MkuPDoYBQda6qAgEkI1j+fBF5Rw7T+M2ur1Obik/uOEIyx63wLx4KlcpgUH3UEaMUbvg6ZJk4O9X1MbXjQtrP9cdJAsmbP3GT6rhQh5La7zjlLUCyACx/MzsJdg3bSz41Z3AwOvsaNOiHQqAhZZjJ8ryhrj4mbM3JjZtujQsJ7zIFgFVWl3pjsG02vlWrEnIqME9b+QRgYBIWn9V0lEARH4PoYDz7M4HMXf2W0ROz326nDMAldvVukA8wrtmBSFqWv4bmRN6f+IZsoivmxZjSaNOrIu4nzhblB4HnF5EFpYfknep9oDgFdnFR0ie930jc7Uf/v96uFM327U3ht2vmmHwNWBjWd2jt+eWf6WtOBMLZxMgplmwMjrzmgtuc/W+GJqORNN6GXMF6cJcC7TNz1KH7XMxqp8Fm9tyIn/caKgSVIX2q+84sMM+r8eWUGDouhX8OlljJ362Y83OXc1EtM9y5gdiZxTyuy4tXvdYQO4mlT8/Np20RHPYifmOmb2Trj1JzU7gkjtA5wTCHqAzHbNwY3MW/PaD1P5eDQYLvsSWEuW9NorSsZl+y2lvpeVJWr47+KeKSPZRkIy0XDSTYGNq8cEqtFh/JPyYaFkUNrOzz4tR7UBuyYY59wWcxIuFkg1zciczDd9EKkDJ7bGAxeR/+tJGIHY0DIN2HSBMqov63PwZohmDKv6wGAjIAmSXf73yA/8aY4hLG1IK095XKzjlg3u5l4wrJFotxHKfMC3qVB+HiIMure3kOJPz+40U5w1kUP2NHgyfSPbC0PNT38W7qC8Gn4pzS6VRHST0w4reuzZkUQUpxI+zeGWjceOmg+ibimFAuVF5A2qmCq/WIdoNHWKpiRdJ5yRC0b/4mliPiFHJhanKB/ilqSvO0q6iU8UDNk7/+zidGrzsDQVFv2KojzEQ6+9HR5YEctfly8mRwn/sCgUjb3vkDkkznsmvtK4FmynldpVeIW1Fobtw0j/kYmmzqquY9euEmZ/3G1qrLN/+maNlYBsisV7SvP/4lG5VkVwEFCWDN7NRMYyph7ukrhR2sCAZ8XuOWxvFF/oRG0YYiASE0vDrCuTBOx1y3El0sghBS+OmLbgQeMJKtbWuTjq595LBmydREk9v/dE6qGx6jil8G9AA2H4Y+G8A6IlDwjm27C2jKJVtlWD3FN/Fj36Km2h7RuTu7F72sIaO39RB5c7vYivqlKbMYZ8JRBxhthp+bzmN5EYpD8/zlkYnDcyu2Wr3utJW41Pq4k7+mbKStQ+xtrrQ618Eu/zeCvs4XLYs+NWsP8iARWB9sKGY9f2hJfHiTaN5FhsZ9ei1nRWukgTdZPVjs0AIKfiZI4alQDXTqBhDKhV3YOW90EdF6klj2vooE/5LEPhohHRlQUTXeTYBlVytlQc0oz/4YROikXVcrzVQA1RyZmvCx5t/ZmVZwBM13/Fufb1L7j2avc9Y2OqRzfFhgG/joNSEQhTrIKmSai1IBj6quBb87uVXY44LGhafdiBzt7rwnt+FdI7BKtJE+ogJEPsK5LK0DkChfqZH+alve3rE0KvqY5aTBQlGLrE/X5XmpxwD2iY674C56PtIwX8VolFWu4EqdZy1uH6o33Pz+1j57J1Vug/gY0XHZ449yITsG5eMPaW7oYmk3ZU6fe/Y7nYfnf4SiGlxu3RFTXmbAAAA" alt="" width="62" height="62"><span>SmartPortion</span></div><nav aria-label="Uygulama ekranları"><button id="admin-tab" aria-pressed="true">Yemekhane yönetimi</button><button id="student-tab" aria-pressed="false">Öğrenci</button></nav></div></header>
+<main>
+<section id="admin">
+<div class="intro"><div><p class="eyebrow">GSÜ YEMEKHANESİ <span>·</span> 4.500 ÖĞRENCİ</p><h1>Üretim planı</h1><p class="muted">Bir sonraki öğünün talebini tahmin et, üretim miktarını belirle.</p></div></div>
+<div class="meal-context card">
+<div class="meal-heading"><strong>Yarının öğle yemeği</strong><span id="meal-date"></span></div>
+<dl><div><dt>Menü</dt><dd id="menu-context"></dd></div><div><dt>Kampüs yoğunluğu</dt><dd><strong id="campus-demand"></strong> beklenen öğle katılımı</dd><dd class="campus-periods"><span id="campus-exam"></span> sınav dönemi · <span id="campus-break"></span> akademik ara <small>Tahmini dönem dağılımı</small></dd></div><div><dt>Öğle saatlerinde hava</dt><dd id="weather-context" role="status"></dd></div></dl>
+</div>
+<div class="metrics">
+<article class="card metric"><span>Geleceğini bildiren</span><strong id="yes"></strong><small id="responses"></small></article>
+<article class="card metric"><span>Beklenen katılım</span><strong id="prediction"></strong><small>Model tahmini · kişi</small><small id="demand-range"></small></article>
+<article class="card metric emphasis"><span>Önerilen üretim</span><strong id="plan"></strong><small>Tüm kalemler · porsiyon</small></article>
+</div>
+<div class="split">
+<article class="card panel"><h2>Menü ve porsiyonlar</h2><p class="muted">Örnek kampüs menüsü · Öneri her yemek için tam ve yarım porsiyonlara ayrılır.</p><div class="table-wrap"><table><thead><tr><th scope="col">Yemek</th><th scope="col">Seçen</th><th scope="col">Beklenen</th><th scope="col">Önerilen</th><th scope="col">Onaylanan</th></tr></thead><tbody id="menu"></tbody></table></div><button id="approve" class="primary">Üretim planını onayla</button><p id="approval" class="feedback" role="status"></p></article>
+<article class="card panel controls"><h2>Üretim tamponu</h2><p class="muted">Talep tahminine eklenecek porsiyon yüzdesini seç.</p><label for="buffer">Tampon <strong id="buffer-value"></strong></label><input id="buffer" type="range" min="0" max="20" value="3"><div class="ends"><span>%0</span><span>%20</span></div><hr><p id="mix" class="muted"></p><p class="muted">Hesapta örnek tam ana yemek 180 g, yarım ana yemek 90 g kabul edilir.</p><p><strong id="weight"></strong> <span class="muted">önerilen ana yemek miktarı</span></p></article>
+</div>
+<div class="outcome-panel">
+<article class="card panel"><h2>Öğün sonucu</h2><p class="muted">Tamamlanan öğünün tarihini seç, üretimi, servisi ve yenilebilir artığı kaydet.</p><form id="outcome"><div class="fields"><label>Öğün tarihi<input id="outcome-date" type="date" required></label><label>Üretilen porsiyon (tüm kalemler)<input name="produced" type="number" min="0" max="13500" required placeholder="Örn. 5.800"></label><label>Servis edilen kişi<input name="served" type="number" min="0" max="4500" required placeholder="Örn. 2.200"></label><label>Yemek alamayan kişi<input name="shortage" type="number" min="0" max="4500" required placeholder="Örn. 0"></label><label>Servis edilmeden kalan yenilebilir yemek (kg)<input name="waste" type="number" min="0" step="0.01" required placeholder="Örn. 12,5"></label></div><button class="primary">Öğün sonucunu kaydet</button><p id="outcome-message" class="feedback" role="status"></p></form><div id="outcome-summary"></div></article>
+</div>
+<article class="card panel pilot-targets"><h2>Pilot hedefleri</h2>
+<p class="muted">4 aylık pilot · En az 2 haftalık başlangıç ölçümüne göre</p>
+<ul><li><strong>%30</strong> öğün başına yenilebilir atık azalması</li><li><strong>En az %10</strong> porsiyon başına hammadde maliyeti iyileşmesi</li></ul>
+</article>
+</section>
+<section id="student" hidden>
+<div class="intro"><div><p class="eyebrow">GSÜ YEMEKHANESİ</p><h1>Yarının menüsü</h1><p class="muted" id="student-date"></p></div></div>
+<div class="split student-split">
+<article class="card panel"><h2>Öğle yemeği</h2><p class="muted">Örnek menü · Servis 12.00–14.00</p><ul class="meal-list" id="student-menu"></ul></article>
+<article class="card panel"><h2>Öğün rezervasyonu</h2><p class="muted">Katılımını, yemeklerini ve porsiyon boyutunu seç. Tercihin bu tarayıcıda saklanır.</p>
+<form id="student-form">
+<fieldset><legend>Yarın yemek yiyecek misin?</legend><label class="choice"><input type="radio" name="attendance" value="yes" required> Yemek yiyeceğim</label><label class="choice"><input type="radio" name="attendance" value="no"> Yemek yemeyeceğim</label></fieldset>
+<fieldset id="dish-choices" hidden><legend>Hangi yemekleri istersin?</legend>
+<label>Ana yemek<select id="main-choice"><option value="">Ana yemek istemiyorum</option><option value="primary"></option><option value="alternative"></option></select></label>
+<label class="choice"><input type="checkbox" id="want-soup"> <span id="soup-choice"></span></label>
+<label class="choice"><input type="checkbox" id="want-side"> <span id="side-choice"></span></label>
+</fieldset>
+<label id="size-label" hidden>Porsiyon tercihi<select id="size"><option value="full">Tam porsiyon</option><option value="half">Yarım porsiyon</option></select></label>
+<button class="primary">Rezervasyonumu kaydet</button><p id="student-message" class="feedback" role="status"></p></form></article>
+</div>
+</section>
+
+</main><script>
+// Kuruma ait bilgiler geldiğinde yalnızca bu dosyayı güncelleyin.
+window.SMART_PORTION_CONFIG = {
+  capacity: 4500,
+  location: { label: 'Ortaköy, İstanbul', latitude: 41.045, longitude: 29.020 },
+  fullMainGrams: 180,
+  halfPortionRatio: 0.5,
+  calendarPeriods: [], // Kampüse özel etkinlik ve tatiller.
+  // Kampüs geneli dönem varsayımları. Oranlar 0–1 aralığında.
+  campusPeriods: [
+    { from: '01-05', to: '01-20', exam: .55, recess: 0 },
+    { from: '02-01', to: '02-10', exam: 0, recess: .60 },
+    { from: '04-12', to: '04-20', exam: .35, recess: 0 },
+    { from: '06-05', to: '06-20', exam: .55, recess: 0 },
+    { from: '07-01', to: '08-31', exam: 0, recess: .75 },
+    { from: '11-12', to: '11-25', exam: .35, recess: 0 },
+    { from: '12-01', to: '12-15', exam: .15, recess: 0 },
+  ],
+  mealOverrides: {}, // Örn. '2026-12-03': 'chicken'
+  menus: [
+    { id: 'chicken', primary: 'Fırında tavuk', alternative: 'Sebzeli türlü', soup: 'Mercimek çorbası', side: 'Bulgur pilavı', emoji: '🍗' },
+    { id: 'kofte', primary: 'Izgara köfte', alternative: 'Zeytinyağlı taze fasulye', soup: 'Ezogelin çorbası', side: 'Pirinç pilavı', emoji: '🍽️' },
+    { id: 'legumes', primary: 'Nohut yemeği', alternative: 'Fırında sebze', soup: 'Domates çorbası', side: 'Bulgur pilavı', emoji: '🥘' },
+    { id: 'vegetable', primary: 'Ispanak yemeği', alternative: 'Peynirli makarna', soup: 'Yayla çorbası', side: 'Fırında patates', emoji: '🥬' },
+    { id: 'fish', primary: 'Fırında balık', alternative: 'Sebzeli makarna', soup: 'Tarhana çorbası', side: 'Patates salatası', emoji: '🐟' },
+    { id: 'pasta', primary: 'Tavuklu makarna', alternative: 'Sebzeli erişte', soup: 'Mercimek çorbası', side: 'Mevsim salatası', emoji: '🍝' },
+  ],
+};
+</script>
+<script>
+window.MEAL_MODEL = {"features": ["weekend", "exam", "break", "holiday", "event", "rain", "cold", "heat", "repeat", "weekend_break", "cold_rain", "menu_chicken", "menu_kofte", "menu_legumes", "menu_vegetable", "menu_fish", "menu_pasta", "yes_share", "no_share", "coverage_weekend", "coverage_exam", "coverage_break", "coverage_holiday", "coverage_event", "coverage_rain", "coverage_cold", "coverage_heat", "coverage_repeat", "coverage_weekend_break", "coverage_cold_rain", "coverage_menu_chicken", "coverage_menu_kofte", "coverage_menu_legumes", "coverage_menu_vegetable", "coverage_menu_fish", "coverage_menu_pasta"], "coefficients": [[-890.7389016560412, -257.4485583917802, -646.2643138460613, -357.0609135346075, 253.1251713072434, -57.02304665060234, -109.27132811567559, -199.67031786031782, -83.96485580188924, 90.30178780379337, -74.80103745642612, 278.5555178500913, 429.2622980997197, -183.44805064305612, -367.21238677758345, -260.24789025532965, 103.09051172482205, 2411.79232651458, -3444.553200593704, 1500.4435348913105, 418.2658295071193, 1060.9851375597013, 591.490749839908, -389.4738450326796, 94.34901568331813, 185.79935157404412, 271.3108097400086, 133.45543520940245, 6.679426369788853, 92.77757483078128, -621.3526607728048, -860.8591052391951, 114.42655859462359, 435.4592407290652, 253.97689719687233, -354.4118045894074], [0.000713452408111874, -0.0035034536612433653, -0.002047207497721513, -0.002466061943667558, 0.0016445142515391158, -0.000699511283983478, 0.0006615756874654375, -0.020520295953030024, -0.01391638307060935, -0.004634477527891109, 0.0026897222487134434, 0.06264260401915692, 0.10690120425844793, -0.02682457841948403, -0.10719063794352349, -0.062622265848616, 0.02709367392839417, 0.005213705992602254, -0.008060920068777533, 0.003264942687728352, 0.005136343063802534, 0.006802440690938994, 0.010093425882554114, -0.0006791774217090194, 0.0013114420203807276, 0.0015237723222691186, 0.006289995381419418, -0.0002614565153921152, 0.004366607879244591, -0.00246980103568371, 0.00021325965053980647, 7.380407714464233e-05, 0.00016552932447824577, -0.00030082116469444894, 0.0001359353743642828, -0.003134921338321169], [0.00027551171684351216, 0.002815217497644148, 0.0017211956585645213, 0.0022998514684523133, -0.0035323268124037343, 0.00014735093714003385, -0.0003412131434994746, -0.008473586726612596, -0.006362592278176651, -5.1626012330398724e-06, 0.00175785668398979, -0.06284301179689257, -0.10670712670670685, 0.027236508435692072, 0.10677336350618975, 0.061513315719238945, -0.02597304915370341, -0.010990706450549441, 0.014703134276791333, -0.009090716335003355, -0.00704863616126823, -0.007263418728926589, -0.010565691178565987, 0.008729871365319912, -0.0010849850750736289, -0.00034547933798886096, -0.0021623943193703494, 0.00011248425842502914, 0.0036942905928936598, -0.004234491522967721, 0.0007428128299327511, 0.0011873577178995141, -0.0004889958432829736, -0.0012113996170675608, 0.0018641931022988776, 0.0016184596369932518], [1.8701287709833476e-05, 0.002462459392088491, -0.0007253205378481225, 0.0006039031091223438, -0.0023171453657238115, 0.061118058744654244, 0.10254697363371683, -0.16819557353631714, 0.0013697445211747145, -4.967754362814577e-05, 0.001413213277398312, -0.0005373724522741594, 0.0011895927459732122, -0.0005906000724777187, -0.00027018001733252524, 0.0007909284955740872, -0.0005823686998023179, 0.013238140507644144, -0.0168262343646852, 0.009920948261892784, -0.005695970979826748, 0.007746565646908755, 0.0012140107782784753, 0.0010945635843008432, -0.0006699617956227817, 0.0037713369182072816, -0.012597591083154763, -0.0021890550872919225, -0.007220698138117015, -0.004147222173428337, -0.0024943837314345876, -0.005331610702108832, 0.0021511321159145246, 0.0051063685253643475, -0.003324110868707145, 0.0003045108039552903], [-0.0003942824082691422, -7.590780857372412e-05, -0.0007676939070820485, 0.00688816292294546, 0.0009102127775281654, 0.0006248583595111109, -0.00038058639177420285, 0.005696721862482943, -0.0002895263588633835, -0.002590740102958731, 0.001308337137168575, 0.026460706040045877, 0.02648857652920099, -0.05349947857401103, 0.026418582278563973, 0.027073806427759882, -0.05294219270073804, -1.850501706370167e-05, 0.003410585240180383, -0.001941136221683028, 0.0020082245963155268, -0.0006693726375251073, -0.015654555746680315, -0.0009795492517805221, 0.0009005476189488906, -0.0016427503207693032, -0.020474314034956313, -0.0004051688974730562, 0.004943827914385496, -0.0028745525543606328, 0.0014647112508037415, 0.0013931492909851691, -0.001091449447543739, 0.0011978877620262276, -0.00022957391953799399, 0.0006573552862705774], [0.0008439914057481011, 0.06909822277392269, 0.0016092311565043956, -0.004197607369129032, 0.0017481087271913488, -8.176317259400084e-05, 0.00018410670339542108, 0.061423515124020604, 0.001192059139397768, 0.000996331320127194, 0.002308784908488944, 0.0006486498175298182, 0.00011791393712453258, -9.554668844789499e-05, 0.0011097548729476305, -0.0005772550359824378, -0.0012035169032138073, -0.0073943619330193965, 0.015038175946991715, -0.005272654526536535, 0.0015959171392564246, -0.007940783284321929, 0.006530911406411635, 0.00025176136485738517, -0.003039124925161665, -0.0010024681862099338, 0.003296181047395173, -0.002533340564672572, -0.012896649499150746, -0.001694455882957819, 0.00012086712959992207, 0.004455236043172821, 0.001387415580111127, -0.0027940885224878647, -0.0004035882675736819, 0.004877972051103136]], "intercept": [2431.351649237645, 0.6371120184592876, 0.2732906128296384, 0.6798359708929913, 0.8428793748101603, 0.24852650864671577], "errorP80": 96};
+</script>
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const model = window.MEAL_MODEL;
+const config = window.SMART_PORTION_CONFIG;
+const { capacity, fullMainGrams, halfPortionRatio } = config;
+const dateFormat = new Intl.DateTimeFormat('en', {
+  timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+function dateKey(date) {
+  const parts = Object.fromEntries(dateFormat.formatToParts(date).map(({ type, value }) => [type, value]));
+  return [parts.year, parts.month, parts.day].join('-');
+}
+const todayKey = dateKey(new Date());
+const targetDate = new Date(todayKey + 'T12:00:00Z');
+targetDate.setUTCDate(targetDate.getUTCDate() + 1);
+const mealKey = dateKey(targetDate);
+const prefix = 'smart-porsiyon-v1:';
+const key = prefix + mealKey;
+const number = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const menuIds = ['chicken', 'kofte', 'legumes', 'vegetable', 'fish', 'pasta'];
+const target = new Date(mealKey + 'T12:00:00Z');
+const dayIndex = Math.floor(target.getTime() / 86400000);
+const fixedHolidays = ['01-01', '04-23', '05-01', '05-19', '07-15', '08-30', '10-29'];
+function menuFor(index) {
+  const day = new Date(index * 86400000 + 43200000).toISOString().slice(0, 10);
+  const rotation = Math.floor(index / 7);
+  const defaultMenu = config.menus[((index + rotation) % config.menus.length + config.menus.length) % config.menus.length];
+  return config.menus.find(item => item.id === config.mealOverrides[day]) ?? defaultMenu;
+}
+const meal = menuFor(dayIndex);
+const dishes = [meal.primary, meal.alternative, meal.soup, meal.side];
+const periods = config.calendarPeriods.filter(period => mealKey >= period.start && mealKey <= period.end);
+const has = type => periods.some(period => period.type === type);
+const monthDay = mealKey.slice(5);
+const campusPeriod = config.campusPeriods.find(period => monthDay >= period.from && monthDay <= period.to);
+const spec = {
+  weekend: Number([0, 6].includes(target.getUTCDay())),
+  exam: has('exam') ? 1 : (campusPeriod?.exam ?? 0),
+  recess: has('break') ? 1 : (campusPeriod?.recess ?? 0),
+  holiday: Number(fixedHolidays.includes(mealKey.slice(5)) || has('holiday')),
+  event: Number(has('event')),
+  repeat: Number(Array.from({ length: 7 }, (_, i) => i + 1).some(offset => menuFor(dayIndex - offset).id === meal.id)),
+};
+const monthlyMidday = [9, 9, 12, 17, 22, 27, 29, 29, 25, 20, 15, 11];
+const normalTemperature = monthlyMidday[target.getUTCMonth()];
+let weather = { temperature: normalTemperature, rain: 0 };
+const outcomes = new Map();
+let state = { buffer: 3, student: null, approvals: {} };
+const sampleCount = Math.round(capacity * .43);
+const exampleRecords = Array.from({ length: sampleCount }, (_, index) => {
+  const comes = (index * 83) % sampleCount < Math.round(sampleCount * .75);
+  const main = index % 7 === 0 ? '' : index % 5 === 0 ? 'alternative' : 'primary';
+  return comes
+    ? { attendance: 'yes', size: index % 4 === 0 ? 'half' : 'full',
+        selections: [main === 'primary', main === 'alternative', index % 7 === 0 || index % 5 !== 0, index % 6 !== 0] }
+    : { attendance: 'no' };
+});
+function readLocal(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
+}
+const saved = readLocal(key);
+if (saved?.approvals) state = { ...state, ...saved };
+function persist() {
+  try {
+    localStorage.setItem(key, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+function storageMessage(message) {
+  return persist() ? message : message + ' Tarayıcı kalıcı depolamaya izin vermedi.';
+}
+const dateLabel = new Intl.DateTimeFormat('tr-TR', {
+  day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul',
+}).format(targetDate);
+$('meal-date').textContent = dateLabel + ' · 12.00–14.00';
+$('student-date').textContent = dateLabel + ' · Öğle yemeği';
+$('buffer').value = state.buffer;
+$('outcome-date').value = todayKey;
+$('outcome-date').max = todayKey;
+$('menu-context').textContent = meal.primary + ' / ' + meal.alternative;
+$('campus-exam').textContent = '%' + number.format(spec.exam * 100);
+$('campus-break').textContent = '%' + number.format(spec.recess * 100);
+$('main-choice').options[1].textContent = dishes[0];
+$('main-choice').options[2].textContent = dishes[1];
+$('soup-choice').textContent = dishes[2];
+$('side-choice').textContent = dishes[3];
+const locations = [meal.emoji, '🥬', '🥣', '🍚'];
+for (const [index, dish] of dishes.entries()) {
+  const row = document.createElement('li');
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = locations[index];
+  const block = document.createElement('div');
+  const name = document.createElement('strong');
+  name.textContent = dish;
+  const type = document.createElement('small');
+  type.textContent = ['Ana yemek', 'Alternatif ana yemek', 'Çorba', 'Yan yemek'][index];
+  block.append(name, type);
+  row.append(icon, block);
+  $('student-menu').append(row);
+}
+
+function planForMeal() {
+  const inputs = { yes: 0, no: 0, half: 0, explicit: 0, selected: [0, 0, 0, 0], halfSelected: [0, 0, 0, 0] };
+  const records = state.student ? [...exampleRecords, state.student] : exampleRecords;
+  for (const record of records) {
+    inputs[record.attendance]++;
+    if (record.attendance !== 'yes') continue;
+    if (record.size === 'half') inputs.half++;
+    if (record.selections) {
+      inputs.explicit++;
+      record.selections.forEach((choice, index) => {
+        if (!choice) return;
+        inputs.selected[index]++;
+        if (record.size === 'half') inputs.halfSelected[index]++;
+      });
+    }
+  }
+  const yes = inputs.yes / capacity;
+  const no = inputs.no / capacity;
+  const cold = Math.max(0, (12 - weather.temperature) / 15);
+  const heat = Math.max(0, (weather.temperature - 25) / 12);
+  const context = [
+    spec.weekend, spec.exam, spec.recess, spec.holiday, spec.event, weather.rain, cold, heat,
+    spec.repeat, spec.weekend * spec.recess, cold * weather.rain,
+    ...menuIds.map(id => Number(meal.id === id)),
+  ];
+  const vector = [...context, yes, no, ...context.map(value => value * (yes + no))];
+  const [estimate, primaryShare, alternativeShare, soupShare, sideShare, halfShare] = model.coefficients.map(
+    (weights, targetIndex) => weights.reduce(
+      (total, weight, index) => total + weight * vector[index], model.intercept[targetIndex],
+    ),
+  );
+  const predicted = Math.max(0, Math.min(capacity, Math.round(estimate)));
+  const clip = (value) => Math.max(0, Math.min(1, value));
+  const known = Math.min(predicted, inputs.explicit * .93);
+  const remaining = predicted - known;
+  const mainShare = Math.max(1, clip(primaryShare) + clip(alternativeShare));
+  const shares = [clip(primaryShare)/mainShare, clip(alternativeShare)/mainShare,
+    clip(soupShare), clip(sideShare)];
+  const reservedAttendanceRate = inputs.explicit ? known / inputs.explicit : 0;
+  const demand = shares.map((share, index) => {
+    const unreserved = remaining * share;
+    return {
+      total: unreserved + reservedAttendanceRate * inputs.selected[index],
+      half: unreserved * clip(halfShare) + reservedAttendanceRate * inputs.halfSelected[index],
+    };
+  });
+  const expected = demand.map(item => Math.round(item.total));
+  const suggested = expected.map(amount => Math.min(capacity, Math.round(amount * (1 + state.buffer / 100))));
+  if (suggested[0] + suggested[1] > capacity) suggested[1] = capacity - suggested[0];
+  const half = suggested.map((quantity, index) => Math.round(
+    quantity * clip(demand[index].total ? demand[index].half / demand[index].total : 0),
+  ));
+  const planned = suggested.reduce((total, amount) => total + amount, 0);
+  const mainEquivalent = suggested[0] + suggested[1] - (half[0] + half[1]) * (1 - halfPortionRatio);
+  return { inputs, predicted, planned, expected, suggested, half, mainEquivalent };
+}
+
+async function loadWeather() {
+  if (!config.location) {
+    $('weather-context').textContent = 'Konum tanımlanmadı';
+    return;
+  }
+  const { label, latitude, longitude } = config.location;
+  $('weather-context').textContent = label + ' · Hava bekleniyor';
+  const params = new URLSearchParams({
+    latitude, longitude, timezone: 'Europe/Istanbul', start_date: mealKey, end_date: mealKey,
+    hourly: 'temperature_2m,precipitation_probability',
+  });
+  try {
+    const response = await fetch('https://api.open-meteo.com/v1/forecast?' + params, {
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!response.ok) throw new Error('Weather HTTP ' + response.status);
+    const { hourly } = await response.json();
+    const indices = [12, 13, 14].map(hour => hourly.time.indexOf(mealKey + 'T' + hour + ':00'));
+    const temps = indices.map(index => hourly.temperature_2m[index]);
+    const rain = indices.map(index => hourly.precipitation_probability[index]);
+    if (![...temps, ...rain].every(Number.isFinite)) throw new Error('Incomplete weather');
+    const temperature = temps.reduce((total, value) => total + value, 0) / temps.length;
+    const chance = Math.max(...rain);
+    weather = { temperature, rain: Number(chance >= 50) };
+    $('weather-context').textContent = label + ' · ' + number.format(temperature) + ' °C · Yağış %' + chance;
+    renderAdmin({ preserveFields: true });
+  } catch {
+    $('weather-context').textContent = label + ' · yaklaşık ' + normalTemperature + ' °C (mevsim varsayımı)';
+  }
+}
+
+function renderAdmin({ preserveFields = false } = {}) {
+  const { inputs, predicted, planned, expected, suggested, half, mainEquivalent } = planForMeal();
+  const approved = state.approvals.meal?.amounts;
+  const low = Math.max(0, predicted - model.errorP80);
+  const high = Math.min(capacity, predicted + model.errorP80);
+  $('yes').textContent = number.format(inputs.yes);
+  $('responses').textContent = number.format(inputs.yes + inputs.no) + ' / ' + number.format(capacity)
+    + ' bildirim · ' + number.format(sampleCount) + ' örnek kayıt dahil';
+  $('prediction').textContent = number.format(predicted);
+  $('demand-range').textContent = 'Senaryo aralığı · ' + number.format(low) + '–' + number.format(high) + ' kişi';
+  $('campus-demand').textContent = '%' + number.format(predicted / capacity * 100);
+  $('plan').textContent = number.format(planned);
+  $('buffer-value').textContent = '%' + state.buffer;
+  $('mix').textContent = number.format(inputs.half) + ' yarım porsiyon tercihi';
+  $('weight').textContent = number.format(mainEquivalent * fullMainGrams / 1000) + ' kg';
+  const drafts = preserveFields ? [...$('menu').querySelectorAll('input')].map(field =>
+    field.value !== field.defaultValue ? field.value : undefined) : [];
+  $('menu').innerHTML = dishes.map((_, index) =>
+    '<tr><th scope="row"></th><td>' + number.format(inputs.selected[index]) + '</td><td>' + number.format(expected[index]) +
+    '</td><td>' + number.format(suggested[index]) + '<small class="portion-mix">' +
+    number.format(suggested[index] - half[index]) + ' tam · ' + number.format(half[index]) +
+    ' yarım</small></td><td><input type="number" min="0" max="' + capacity + '" step="1" value="' +
+    (approved?.[index] ?? suggested[index]) + '"></td></tr>',
+  ).join('');
+  [...$('menu').rows].forEach((row, index) => {
+    row.cells[0].textContent = dishes[index];
+    const input = row.querySelector('input');
+    input.setAttribute('aria-label', dishes[index] + ' onaylanan porsiyon');
+    if (drafts[index] !== undefined) input.value = drafts[index];
+  });
+  $('approval').textContent = approved
+    ? 'Kayıtlı plan · ' + number.format(approved[0] + approved[1]) + ' ana yemek porsiyonu'
+    : '';
+  if (!preserveFields) renderOutcome();
+}
+function renderOutcome() {
+  const date = $('outcome-date').value;
+  const outcome = outcomes.get(date) ?? readLocal(prefix + 'outcome:' + date);
+  for (const field of ['produced', 'served', 'shortage', 'waste']) {
+    $('outcome').elements[field].value = outcome?.[field] ?? '';
+  }
+  $('outcome-summary').textContent = outcome
+    ? number.format(outcome.produced) + ' üretilen porsiyon · ' + number.format(outcome.served) + ' servis · '
+      + number.format(outcome.shortage) + ' yemek alamayan · ' + number.format(outcome.waste) + ' kg kalan'
+      + (outcome.prediction == null ? '' : ' · Katılım sapması '
+        + number.format(Math.abs(outcome.prediction - outcome.served - outcome.shortage)) + ' kişi')
+    : '';
+}
+function renderStudent() {
+  const record = state.student;
+  const form = $('student-form');
+  for (const radio of form.elements.attendance) radio.checked = radio.value === record?.attendance;
+  $('size').value = record?.size ?? 'full';
+  const choices = record?.selections;
+  $('main-choice').value = choices?.[0] ? 'primary' : choices?.[1] ? 'alternative' : '';
+  $('want-soup').checked = Boolean(choices?.[2]);
+  $('want-side').checked = Boolean(choices?.[3]);
+  updateChoices();
+  if (record?.attendance === 'yes' && !choices) {
+    $('student-message').textContent = 'Katılımın kayıtlı. Yemek seçimlerini ekleyebilirsin.';
+    return;
+  }
+  $('student-message').textContent = record ? 'Bu öğün için bildirimin kayıtlı.' : '';
+}
+function openPanel(student) {
+  $('student').hidden = !student;
+  $('admin').hidden = student;
+  $('student-tab').setAttribute('aria-pressed', student);
+  $('admin-tab').setAttribute('aria-pressed', !student);
+  if (student) renderStudent();
+  else renderAdmin();
+}
+$('student-tab').addEventListener('click', () => openPanel(true));
+$('admin-tab').addEventListener('click', () => openPanel(false));
+$('buffer').addEventListener('input', () => {
+  state.buffer = Number($('buffer').value);
+  persist();
+  renderAdmin({ preserveFields: true });
+});
+function updateChoices() {
+  const attends = $('student-form').elements.attendance.value === 'yes';
+  $('dish-choices').hidden = !attends;
+  $('size-label').hidden = !attends;
+}
+$('student-form').addEventListener('change', updateChoices);
+$('student-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const attendance = event.currentTarget.elements.attendance.value;
+  const main = $('main-choice').value;
+  const selections = [main === 'primary', main === 'alternative', $('want-soup').checked, $('want-side').checked];
+  if (attendance === 'yes' && !selections.some(Boolean)) {
+    $('student-message').textContent = 'En az bir yemek seç veya yemek yemeyeceğini belirt.';
+    return;
+  }
+  state.student = {
+    attendance, size: attendance === 'yes' ? $('size').value : null,
+    selections: attendance === 'yes' ? selections : null,
+  };
+  $('student-message').textContent = storageMessage('Rezervasyon tercihin kaydedildi.');
+});
+$('approve').addEventListener('click', () => {
+  const fields = [...$('menu').querySelectorAll('input')];
+  const invalid = fields.find((field) => !field.value || !field.checkValidity());
+  if (invalid) {
+    invalid.focus();
+    $('approval').textContent = 'Her yemek için 0–' + number.format(capacity) + ' arasında tam sayı gir.';
+    return;
+  }
+  const amounts = fields.map((field) => Number(field.value));
+  if (amounts[0] + amounts[1] > capacity) {
+    $('approval').textContent = 'Ana yemek seçeneklerinin toplamı ' + number.format(capacity) + ' porsiyonu aşamaz.';
+    return;
+  }
+  state.approvals.meal = { amounts, prediction: planForMeal().predicted };
+  $('approval').textContent = storageMessage('Üretim planı kaydedildi · '
+    + number.format(amounts[0] + amounts[1]) + ' ana yemek porsiyonu');
+});
+$('outcome-date').addEventListener('change', () => {
+  $('outcome-message').textContent = '';
+  renderOutcome();
+});
+$('outcome').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const form = new FormData(event.currentTarget);
+  const outcome = Object.fromEntries([...form].map(([field, value]) => [field, Number(value)]));
+  if (outcome.served + outcome.shortage > capacity) {
+    $('outcome-message').textContent = 'Servis edilen ve yemek alamayan kişi toplamı ' + number.format(capacity) + ' kişiyi aşamaz.';
+    return;
+  }
+  const date = $('outcome-date').value;
+  const record = { ...outcome, prediction: readLocal(prefix + date)?.approvals.meal?.prediction };
+  outcomes.set(date, record);
+  try {
+    localStorage.setItem(prefix + 'outcome:' + date, JSON.stringify(record));
+    $('outcome-message').textContent = 'Öğün sonucu kaydedildi.';
+  } catch {
+    $('outcome-message').textContent = 'Öğün sonucu bu oturumda kaydedildi.';
+  }
+  renderOutcome();
+});
+renderAdmin();
+loadWeather();
+</script>
+</body></html>

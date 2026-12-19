@@ -1,0 +1,12 @@
+{
+  "rows": 2192,
+  "train": 1534,
+  "validation": 329,
+  "test": 329,
+  "test_from": "2025-02-06",
+  "test_to": "2025-12-31",
+  "mae": 59.24,
+  "baseline_mae": 393.15,
+  "without_menu_mae": 137.76,
+  "main_mae": 41.43
+}

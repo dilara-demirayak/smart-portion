@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "SmartPortion: Yerel sunucuyu başlat",
+      "type": "process",
+      "command": "python3",
+      "args": ["-m", "http.server", "8000", "--bind", "127.0.0.1", "--directory", "dist"],
+      "windows": {
+        "command": "${env:SystemRoot}\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "args": ["-NoProfile", "-Command", "if (Get-Command py.exe -ErrorAction SilentlyContinue) { py -m http.server 8000 --bind 127.0.0.1 --directory dist } elseif (Get-Command python.exe -ErrorAction SilentlyContinue) { python -m http.server 8000 --bind 127.0.0.1 --directory dist } else { Write-Error 'Python 3 bulunamadi. dist/index.html dosyasini tarayicida acabilirsiniz.'; exit 1 }"]
+      },
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="SmartPortion · Galatasaray Üniversitesi yemekhane rezervasyonu ve üretim planlama">
+<title>SmartPortion</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="config.js"></script>
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="top"><div class="brand"><img src="smart-portion-logo.webp" alt="" width="62" height="62"><span>SmartPortion</span></div><nav aria-label="Uygulama ekranları"><button id="admin-tab" aria-pressed="true">Yemekhane yönetimi</button><button id="student-tab" aria-pressed="false">Öğrenci</button></nav></div></header>
+<main>
+<section id="admin">
+<div class="intro"><div><p class="eyebrow">GSÜ YEMEKHANESİ <span>·</span> 4.500 ÖĞRENCİ</p><h1>Üretim planı</h1><p class="muted">Bir sonraki öğünün talebini tahmin et, üretim miktarını belirle.</p></div></div>
+<div class="meal-context card">
+<div class="meal-heading"><strong>Yarının öğle yemeği</strong><span id="meal-date"></span></div>
+<dl><div><dt>Menü</dt><dd id="menu-context"></dd></div><div><dt>Kampüs yoğunluğu</dt><dd><strong id="campus-demand"></strong> beklenen öğle katılımı</dd><dd class="campus-periods"><span id="campus-exam"></span> sınav dönemi · <span id="campus-break"></span> akademik ara <small>Tahmini dönem dağılımı</small></dd></div><div><dt>Öğle saatlerinde hava</dt><dd id="weather-context" role="status"></dd></div></dl>
+</div>
+<div class="metrics">
+<article class="card metric"><span>Geleceğini bildiren</span><strong id="yes"></strong><small id="responses"></small></article>
+<article class="card metric"><span>Beklenen katılım</span><strong id="prediction"></strong><small>Model tahmini · kişi</small><small id="demand-range"></small></article>
+<article class="card metric emphasis"><span>Önerilen üretim</span><strong id="plan"></strong><small>Tüm kalemler · porsiyon</small></article>
+</div>
+<div class="split">
+<article class="card panel"><h2>Menü ve porsiyonlar</h2><p class="muted">Örnek kampüs menüsü · Öneri her yemek için tam ve yarım porsiyonlara ayrılır.</p><div class="table-wrap"><table><thead><tr><th scope="col">Yemek</th><th scope="col">Seçen</th><th scope="col">Beklenen</th><th scope="col">Önerilen</th><th scope="col">Onaylanan</th></tr></thead><tbody id="menu"></tbody></table></div><button id="approve" class="primary">Üretim planını onayla</button><p id="approval" class="feedback" role="status"></p></article>
+<article class="card panel controls"><h2>Üretim tamponu</h2><p class="muted">Talep tahminine eklenecek porsiyon yüzdesini seç.</p><label for="buffer">Tampon <strong id="buffer-value"></strong></label><input id="buffer" type="range" min="0" max="20" value="3"><div class="ends"><span>%0</span><span>%20</span></div><hr><p id="mix" class="muted"></p><p class="muted">Hesapta örnek tam ana yemek 180 g, yarım ana yemek 90 g kabul edilir.</p><p><strong id="weight"></strong> <span class="muted">önerilen ana yemek miktarı</span></p></article>
+</div>
+<div class="outcome-panel">
+<article class="card panel"><h2>Öğün sonucu</h2><p class="muted">Tamamlanan öğünün tarihini seç, üretimi, servisi ve yenilebilir artığı kaydet.</p><form id="outcome"><div class="fields"><label>Öğün tarihi<input id="outcome-date" type="date" required></label><label>Üretilen porsiyon (tüm kalemler)<input name="produced" type="number" min="0" max="13500" required placeholder="Örn. 5.800"></label><label>Servis edilen kişi<input name="served" type="number" min="0" max="4500" required placeholder="Örn. 2.200"></label><label>Yemek alamayan kişi<input name="shortage" type="number" min="0" max="4500" required placeholder="Örn. 0"></label><label>Servis edilmeden kalan yenilebilir yemek (kg)<input name="waste" type="number" min="0" step="0.01" required placeholder="Örn. 12,5"></label></div><button class="primary">Öğün sonucunu kaydet</button><p id="outcome-message" class="feedback" role="status"></p></form><div id="outcome-summary"></div></article>
+</div>
+<article class="card panel pilot-targets"><h2>Pilot hedefleri</h2>
+<p class="muted">4 aylık pilot · En az 2 haftalık başlangıç ölçümüne göre</p>
+<ul><li><strong>%30</strong> öğün başına yenilebilir atık azalması</li><li><strong>En az %10</strong> porsiyon başına hammadde maliyeti iyileşmesi</li></ul>
+</article>
+</section>
+<section id="student" hidden>
+<div class="intro"><div><p class="eyebrow">GSÜ YEMEKHANESİ</p><h1>Yarının menüsü</h1><p class="muted" id="student-date"></p></div></div>
+<div class="split student-split">
+<article class="card panel"><h2>Öğle yemeği</h2><p class="muted">Örnek menü · Servis 12.00–14.00</p><ul class="meal-list" id="student-menu"></ul></article>
+<article class="card panel"><h2>Öğün rezervasyonu</h2><p class="muted">Katılımını, yemeklerini ve porsiyon boyutunu seç. Tercihin bu tarayıcıda saklanır.</p>
+<form id="student-form">
+<fieldset><legend>Yarın yemek yiyecek misin?</legend><label class="choice"><input type="radio" name="attendance" value="yes" required> Yemek yiyeceğim</label><label class="choice"><input type="radio" name="attendance" value="no"> Yemek yemeyeceğim</label></fieldset>
+<fieldset id="dish-choices" hidden><legend>Hangi yemekleri istersin?</legend>
+<label>Ana yemek<select id="main-choice"><option value="">Ana yemek istemiyorum</option><option value="primary"></option><option value="alternative"></option></select></label>
+<label class="choice"><input type="checkbox" id="want-soup"> <span id="soup-choice"></span></label>
+<label class="choice"><input type="checkbox" id="want-side"> <span id="side-choice"></span></label>
+</fieldset>
+<label id="size-label" hidden>Porsiyon tercihi<select id="size"><option value="full">Tam porsiyon</option><option value="half">Yarım porsiyon</option></select></label>
+<button class="primary">Rezervasyonumu kaydet</button><p id="student-message" class="feedback" role="status"></p></form></article>
+</div>
+</section>
+
+</main></body></html>
